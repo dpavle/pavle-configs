@@ -3,12 +3,22 @@ theme = "noctis"
 [editor]
 bufferline = "always"
 
+[editor.whitespace]
+render = "all"
+
+[editor.lsp]
+auto-signature-help = false
+display-messages = true
+display-progress-messages = true
+
+[editor.statusline]
+left = ["mode", "spinner", "version-control", "file-name"]
+
 [editor.file-picker]
 hidden = false
 
 [editor.inline-diagnostics]
 cursor-line = "hint"
-#other-lines = "error"
 
 [keys.normal.space]
 x = ":toggle whitespace.render all none"
