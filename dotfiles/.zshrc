@@ -118,11 +118,44 @@ ssh() {
 # shortcuts
 alias fm="ranger"
 alias usage="du -h --max-depth 1"
+alias ls="ls -l --color=auto"
+alias tl="task list"
+alias tpl="bugwarrior pull && task list"
+if [[ $(systemd-detect-virt) == 'wsl' ]]; then
+  alias getclip="powershell.exe /c Get-Clipboard"
+else
+  function getclip() {
+    echo "not supported." >&2
+  }
+fi
+function wituc() { # wit url copy
+  if [[ -z "$1" ]]; then
+    clip=$(getclip)
+    if echo "$clip" | grep -qP "(?i)task_? ?[0-9]+"; then
+      wit url "$(echo "$clip" | grep -Po "(?i)task_? ?[0-9]+" | grep -Eo "[0-9]+")" | tr -d '\n' | tee >(clip.exe)
+    fi
+  else
+    wit url "$1" | tee /dev/tty | tr -d '\n' | clip.exe
+  fi
+}
+
+function view-ssl-cert {
+  if [[ "$1" == "" ]]; then
+    echo "No certificate file specified."
+    return
+  elif [[ ! -f "$1" ]]; then
+    echo "'$1' is not a file."
+    return
+  fi
+
+  openssl x509 -in "$1" -text -noout
+}
 
 # git shortcuts
 alias gits="git status"
 alias gitcm="git commit -m"
 alias gitcam="git commit -am"
+alias gitp="git push"
 
 alias cd="z" # replace 'cd' with 'zoxide'
 alias vim="nvim" # replace regular vim with neovim
@@ -190,7 +223,6 @@ fi
 # https://www.reddit.com/r/linux_gaming/comments/1jh2sdr/i_automated_switching_to_steam_gamemode_and_back/
 alias gsteam="gamescope-session; chvt 2; exit"
 
-
 # WSL <-> Windows browser integration
 if [[ $(systemd-detect-virt) == 'wsl' ]]; then
   BROWSER=/opt/firefox
@@ -204,4 +236,16 @@ fi
 # https://taskwarrior.org/
 [[ -n $(which task 2>/dev/null) ]] && task list
 
+# azcopy setup
+export AZCOPY_AUTO_LOGIN_TYPE=AZCLI
+AZCOPY_TENANT_ID=$(az account show --query 'tenantId' | tr -d '"' || true)
+export AZCOPY_TENANT_ID
+
+# Use truecolor in supported terminals
 export COLORTERM=truecolor
+
+ACME_SH_ENV_FILE="${HOME}/.acme.sh/acme.sh.env"
+[[ -f "${ACME_SH_ENV_FILE}" ]] && source "${ACME_SH_ENV_FILE}"
+
+# Completions
+[[ -n $(which kubectl 2>/dev/null) ]] && source <(kubectl completion zsh)
