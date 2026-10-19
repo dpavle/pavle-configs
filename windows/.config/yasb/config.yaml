@@ -43,6 +43,7 @@ bars:
         "glazewm_binding_mode",
         "glazewm_tiling_direction",
         "media",
+        "cava",
         "microphone",
         "volume",
         "bluetooth",
@@ -70,7 +71,23 @@ widgets:
           on_left: "next_binding_mode"
           on_middle: "toggle_label"
           on_right: "disable_binding_mode"
-
+  cava:
+    type: "yasb.cava.CavaWidget"
+    options:
+      bar_height: 12
+      min_bar_height: 0
+      gradient: 1
+      foreground: "#89b4fa"
+      gradient_color_1: '#74c7ec'
+      gradient_color_2: '#89b4fa'
+      gradient_color_3: '#cba6f7'
+      bars_number: 8
+      bar_spacing: 2
+      bar_width: 4
+      bar_type: "bars"
+      framerate: 60
+      edge_fade: 10
+      hide_empty: true
   bluetooth:
     type: "yasb.bluetooth.BluetoothWidget"
     options:
@@ -157,8 +174,8 @@ widgets:
       controls_left: true
       controls_hide: false
       thumbnail_alpha: 80
-      thumbnail_padding: 8
-      thumbnail_corner_radius: 16
+      thumbnail_padding: 16
+      thumbnail_corner_radius: 32
       scrolling_label:
         enabled: true
         update_interval_ms: 33
@@ -179,16 +196,16 @@ widgets:
         round_corners: true
         round_corners_type: "normal"
         border_color: "system"
-        alignment: "right"
+        alignment: "center"
         direction: "down"
-        offset_top: 12
+        offset_top: 4
         offset_left: 0
         thumbnail_corner_radius: 8
-        thumbnail_size: 120
-        max_title_size: 80
+        thumbnail_size: 96
+        max_title_size: 32
         max_artist_size: 20
         show_source: false
-        show_volume_slider: true
+        show_volume_slider: false
       media_menu_icons:
         play: "\ue768"
         pause: "\ue769"
