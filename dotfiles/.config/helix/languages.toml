@@ -9,64 +9,87 @@ language-servers = ["ty"]
 command = "ty"
 args = ["server"]
 
-[language-server.azure-pipelines-language-server]
-command = "azure-pipelines-language-server"
-args = ["--stdio"]
-
 # --------------------------------------------------------------------------
 
 # ---- YAML ----------------------------------------------------------------
+#
 
+[language-server.docker-language-server]
+command = "docker-language-server"
+args = ["start", "--stdio"]
+
+[language-server.docker-compose-langserver]
+command = "docker-compose-langserver"
+args = ["--stdio"]
+
+# --- Ansible ---
 [language-server.ansible-language-server]
 command = "ansible-language-server"
 args = ["--stdio"]
 
-[language-server.yaml-schema-router]
-command = "yaml-schema-router"
-
-[language-server.yaml-language-server.config.yaml.schemas]
-#"file:///home/pavle/.azure-devops/custom-yaml-schema.json" = [
-#"https://raw.githubusercontent.com/microsoft/azure-pipelines-vscode/master/service-schema.json" = [
-#  "**azure_pipelines/**",
-#  "**/.azuredevops/**"
-#]
-"https://raw.githubusercontent.com/compose-spec/compose-go/master/schema/compose-spec.json" = [
-  "compose.ya?ml",
-  "docker-compose.ya?ml",
-  "/manifests/*.ya?ml",
+[[language]]
+name = "ansible"
+scope = "source.yaml"
+file-types = [
+  { glob = "inventories/**.{yaml,yml}" },
+  { glob = "playbooks/*.{yaml,yml}" },
+  { glob = "group_vars/*.{yaml,yml}" },
+  { glob = "host_vars/*.{yaml,yml}" },
+  { glob = "vars/*.{yaml,yml}" },
+  { glob = "defaults/*.{yaml,yml}" },
+  { glob = "tasks/*.{yaml,yml}" },
+  { glob = "handlers/*.{yaml,yml}" },
+  { glob = "meta/*.{yaml, yml}" },
+  { glob = "{Ansible,ansible}/*.{yaml,yml}"},
 ]
+language-servers = ["ansible-language-server"]
+grammar = "yaml"
 
-[language-server.yaml-language-server.config.yaml]
-format = { enable = true }
-validation = true
-
-[language-server.yaml-language-server.config.rules]
-indentation = { spaces = "consistent" }
-
-[language-server.docker-compose-language-server]
-command = "docker-compose-langserver"
+[language-server.azure-pipelines-language-server]
+command = "azure-pipelines-language-server"
 args = ["--stdio"]
+
+[[language]]
+name = "azure-pipelines"
+scope = "source.yaml"
+file-types = [
+  { glob = "azure_pipelines/**.{yaml,yml}" },
+  { glob = ".azuredevops/**.{yaml,yml}" },
+  { glob = "templates/{stages,jobs,steps}/**.{yaml,yml}"}
+]
+language-servers = ["azure-pipelines-language-server", "yaml-language-server"]
+grammar = "yaml"
+indent = { tab-width = 2, unit = " " }
+
+[language-server.azure-pipelines-language-server.config.yaml]
+schemas = { "https://raw.githubusercontent.com/microsoft/azure-pipelines-vscode/main/service-schema.json" = "/*" }
+
+# --- Generic YAML ---
+[language-server.yaml-language-server.config.yaml]
+customTags = ["!reset", "!override"]
 
 [[language]]
 name = "yaml"
 language-servers = [
   "yaml-language-server",
-  "ansible-language-server",
-  "azure-pipelines-language-server",
-  "docker-compose-language-server"
+  "docker-compose-langserver",
 ]
 file-types = [
   "yml",
   "yaml",
-  { glob = "azure_pipelines/**/*.yml"},
-  { glob = ".azuredevops/**/*.yml" },
-  { glob = "templates/{jobs?,steps,stages}/*.yml" },
-  { glob = "{group,host}_vars/**"}
 ]
 
 [[language]]
 name = "helm"
 file-types = []
+
+# --------------------------------------------------------------------------
+
+# ---- SSH Config ----------------------------------------------------------
+
+[[language]]
+name = "sshclientconfig"
+file-types = [{ glob = ".ssh/config*" }]
 
 # --------------------------------------------------------------------------
 
@@ -95,6 +118,10 @@ config = { markdown.preview.auto = true }
 [[language]]
 name = "hcl"
 auto-format = false
+
+[[language]]
+name = "tfvars"
+file-types = ["tfvars", "backend"]
 
 # --------------------------------------------------------------------------
 
