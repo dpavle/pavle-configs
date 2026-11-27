@@ -4,6 +4,7 @@
 [[language]]
 name = "python"
 language-servers = ["ty"]
+formatter = { command = "black", args = ["-q", "-"]}
 
 [language-server.ty]
 command = "ty"
@@ -52,6 +53,8 @@ args = ["--stdio"]
 [[language]]
 name = "azure-pipelines"
 scope = "source.yaml"
+formatter = { command = "yamlfmt", args = ["-in"]}
+auto-format = true
 file-types = [
   { glob = "azure_pipelines/**.{yaml,yml}" },
   { glob = ".azuredevops/**.{yaml,yml}" },
